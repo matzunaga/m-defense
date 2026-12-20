@@ -26,7 +26,7 @@ $('btn-menu') && 0;
 start('normal'); T('normal hides wave preview', $('wave-preview').innerHTML === '');
 start('hard'); T('hard hides wave preview', $('wave-preview').innerHTML === '');
 // ---- difficulty hp
-for (const [df, f] of [['easy', 1.05], ['normal', 1.26], ['hard', 1.365]]) { X(`settings.diff='${df}'`); const a = X('generateWaves(0,3)[0].queue[0].hpMult'); X(`settings.diff='${df}'`);
+for (const [df, f] of [['easy', 1.05], ['normal', 1.273], ['hard', 1.365]]) { X(`settings.diff='${df}'`); const a = X('generateWaves(0,3)[0].queue[0].hpMult'); X(`settings.diff='${df}'`);
   T(`${df} hp factor applied`, Math.abs(a - f * 1 * 1) < 1e-9, a); }
 
 // ---- LOS on level 2 (walls)

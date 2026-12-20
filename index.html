@@ -1222,7 +1222,7 @@
   const settings = { diff: 'easy', size: 'medium', doors: 1 };
   const DIFFS = {
     easy:   { lives: 30, grow: 1.22, lvl: 0.15, gold: 1.25, gap: 15, hp: 1.05, preview: true },
-    normal: { lives: 20, grow: 1.27, lvl: 0.25, gold: 1.0,  gap: 12, hp: 1.26, preview: false },
+    normal: { lives: 20, grow: 1.27, lvl: 0.25, gold: 1.0,  gap: 12, hp: 1.273, preview: false },
     hard:   { lives: 12, grow: 1.33, lvl: 0.40, gold: 0.85, gap: 10, hp: 1.365, preview: false },
   };
   const D = () => DIFFS[settings.diff];
@@ -3637,7 +3637,7 @@
     jammer:   ['HP 90 · SPD 1.0 · $22', 'Switches off every tower within 2.2 tiles while it lives. Kill it first.'],
     burrower: ['HP 75 · SPD 1.2 · $18', 'Digs in for a second, then travels underground where nothing can hit it. Surfaces a few tiles ahead, or past a wall. Cannot dig in during the last 6 steps before the exit. Mines hit it even underground, for double damage.'],
   };
-  const guideFoot = 'Enemy health shown is the base. Normal multiplies it by 1.26, Hard by 1.365, Easy by 1.05, and later waves add more.';
+  const guideFoot = 'Enemy health shown is the base. Normal multiplies it by 1.273, Hard by 1.365, Easy by 1.05, and later waves add more.';
   let guideTab = 't';
   function renderGuide() {
     const list = document.getElementById('guide-list');
