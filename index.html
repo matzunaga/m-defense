@@ -479,6 +479,12 @@
   .lab-t { width: 42px; font-size: 10px; font-weight: 800; }
   #lab-info { font-size: 11px; color: var(--white); min-height: 28px; padding-top: 3px; line-height: 1.25; }
 
+  .path-btn { background: var(--yellow); color: var(--black); padding: 5px 8px; font-size: 10px; line-height: 1.25; min-width: 58px; }
+  .path-btn:disabled { opacity: 0.4; }
+  #upgrade-dock.pathmode .upg-btns { gap: 4px; }
+  #upgrade-dock.pathmode .act-btn { padding: 5px 6px; min-width: 0; }
+  #upgrade-dock.pathmode #btn-sell { font-size: 10px; }
+  #upgrade-dock.pathmode .upg-swatch { display: none; }
   .br-btn { text-align: left; display: block; text-transform: none; letter-spacing: 0.02em; }
   .br-btn b { display: block; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
   .br-btn span { display: block; font-size: 12px; font-weight: 600; line-height: 1.35; margin-top: 3px; }
@@ -618,6 +624,8 @@
       </div>
       <div class="upg-btns">
         <button id="btn-upgrade" class="act-btn">UPG $50</button>
+        <button id="btn-path-a" class="act-btn path-btn" style="display:none"></button>
+        <button id="btn-path-b" class="act-btn path-btn" style="display:none"></button>
         <button id="btn-repair" class="act-btn">REPAIR $0</button>
         <button id="btn-sell" class="act-btn">SELL $28</button>
         <button id="btn-close-upg" class="act-btn">✕</button>
@@ -693,16 +701,6 @@
     <div id="lo-grid"></div>
     <p id="lo-info" style="font-size:12px;min-height:34px"></p>
     <button id="btn-lo-ok" class="primary-btn" disabled>START</button>
-  </div>
-</div>
-
-<div id="branch-overlay" class="overlay">
-  <div class="card">
-    <h1 id="br-title">CHOOSE A PATH</h1>
-    <p style="font-size:12px;margin:0">Pick one. It is permanent. Sell and rebuild to change.</p>
-    <button id="br-a" class="secondary-btn br-btn"></button>
-    <button id="br-b" class="secondary-btn br-btn"></button>
-    <button id="br-cancel" class="secondary-btn">CANCEL</button>
   </div>
 </div>
 
@@ -978,20 +976,20 @@
 
   const BRANCHES = {
     pulse: [
-      { key: 'rapid',  name: 'RAPID',  info: 'Fires 60% faster, each shot does 30% less damage. Better against crowds and flyers.', fn: (t) => { t.fireRate *= 1.6; t.damage *= 0.7; } },
-      { key: 'sniper', name: 'SNIPER', info: 'Range up 50%, 3 times the damage, half the fire rate. Always shoots the toughest enemy in range.', fn: (t) => { t.range *= 1.5; t.damage *= 3; t.fireRate *= 0.5; } },
+      { key: 'rapid',  name: 'RAPID',  short: '60% faster, less damage', info: 'Fires 60% faster, each shot does 30% less damage. Better against crowds and flyers.', fn: (t) => { t.fireRate *= 1.6; t.damage *= 0.7; } },
+      { key: 'sniper', name: 'SNIPER', short: 'long range, 3x damage', info: 'Range up 50%, 3 times the damage, half the fire rate. Always shoots the toughest enemy in range.', fn: (t) => { t.range *= 1.5; t.damage *= 3; t.fireRate *= 0.5; } },
     ],
     cannon: [
-      { key: 'heavy',   name: 'HEAVY',   info: 'Splash up 50%, damage up 50%, fires 30% slower.', fn: (t) => { t.splash *= 1.5; t.damage *= 1.5; t.fireRate *= 0.7; } },
-      { key: 'cluster', name: 'CLUSTER', info: 'Each shell also throws 3 small bombs around the blast, 40% damage each.', fn: (t) => {} },
+      { key: 'heavy',   name: 'HEAVY',   short: 'bigger blast, slower', info: 'Splash up 50%, damage up 50%, fires 30% slower.', fn: (t) => { t.splash *= 1.5; t.damage *= 1.5; t.fireRate *= 0.7; } },
+      { key: 'cluster', name: 'CLUSTER', short: '3 small bombs per shell', info: 'Each shell also throws 3 small bombs around the blast, 40% damage each.', fn: (t) => {} },
     ],
     arc: [
-      { key: 'storm', name: 'STORM', info: 'Up to 6 jumps and 40% longer reach. Best against long lines of enemies.', fn: (t) => { t.chain += 3; t.chainRange *= 1.4; } },
-      { key: 'tesla', name: 'TESLA', info: 'No jumping. Zaps every enemy in range at once for 70% damage. Not blocked by walls.', fn: (t) => {} },
+      { key: 'storm', name: 'STORM', short: '6 jumps, longer reach', info: 'Up to 6 jumps and 40% longer reach. Best against long lines of enemies.', fn: (t) => { t.chain += 3; t.chainRange *= 1.4; } },
+      { key: 'tesla', name: 'TESLA', short: 'zaps all in range', info: 'No jumping. Zaps every enemy in range at once for 70% damage. Not blocked by walls.', fn: (t) => {} },
     ],
     laser: [
-      { key: 'pierce',     name: 'PIERCE',     info: 'The beam cuts through every enemy in its line. Damage down 30%.', fn: (t) => { t.damage *= 0.7; } },
-      { key: 'overcharge', name: 'OVERCHARGE', info: 'Damage up 120%, fires 45% slower. The boss killer.', fn: (t) => { t.damage *= 2.2; t.fireRate *= 0.55; } },
+      { key: 'pierce',     name: 'PIERCE',     short: 'beam hits whole line', info: 'The beam cuts through every enemy in its line. Damage down 30%.', fn: (t) => { t.damage *= 0.7; } },
+      { key: 'overcharge', name: 'OVERCHARGE', short: 'huge damage, slower', info: 'Damage up 120%, fires 45% slower. The boss killer.', fn: (t) => { t.damage *= 2.2; t.fireRate *= 0.55; } },
     ],
   };
   const branchOf = (t) => (t.branch && BRANCHES[t.type] ? BRANCHES[t.type].find((b) => b.key === t.branch) : null);
@@ -2119,7 +2117,9 @@
 
     // Keep the upgrade button in step with gold while a tower stays selected
     if (selectedTurret && selectedTurret.level < MAXLV) {
-      ui.btnUpgrade.disabled = gold < TURRET_TYPES[selectedTurret.type].upgCosts[selectedTurret.level - 1];
+      const gc = gold < TURRET_TYPES[selectedTurret.type].upgCosts[selectedTurret.level - 1];
+      ui.btnUpgrade.disabled = gc;
+      document.getElementById('btn-path-a').disabled = gc; document.getElementById('btn-path-b').disabled = gc;
     }
 
     if (selectedTurret && selectedTurret.maxHp && selectedTurret.hp < selectedTurret.maxHp) ui.btnRepair.disabled = gold < repairCost(selectedTurret);
@@ -2148,12 +2148,21 @@
 
       if (t.level < MAXLV) {
         const uCost = spec.upgCosts[t.level - 1];
-        ui.btnUpgrade.textContent = (t.level === 3 && BRANCHES[t.type] && !t.branch) ? `PATH $${uCost}` : `UPG $${uCost}`;
+        ui.btnUpgrade.textContent = `UPG $${uCost}`;
         ui.btnUpgrade.disabled = gold < uCost;
       } else {
         ui.btnUpgrade.textContent = 'MAX';
         ui.btnUpgrade.disabled = true;
       }
+      const pathMode = needsPath(t);
+      ui.btnUpgrade.style.display = pathMode ? 'none' : '';
+      ['a', 'b'].forEach((k, i) => {
+        const el = document.getElementById('btn-path-' + k);
+        el.style.display = pathMode ? '' : 'none';
+        if (pathMode) { const br = BRANCHES[t.type][i]; el.innerHTML = `${br.name}<br>$${spec.upgCosts[t.level - 1]}`; el.disabled = gold < spec.upgCosts[t.level - 1]; }
+      });
+      if (pathMode) ui.upgSub.textContent = 'CHOOSE A PATH';
+      ui.upgradeDock.classList.toggle('pathmode', pathMode);
       ui.btnSell.textContent = `SELL $${Math.round(t.totalInvested * 0.72)}`;
       const hurt = t.maxHp && t.hp < t.maxHp;
       ui.btnRepair.style.display = hurt ? '' : 'none';
@@ -3393,30 +3402,18 @@
   });
 
   // Upgrade / Sell Buttons
-  function openBranch() {
-    const t = selectedTurret, list = BRANCHES[t.type];
-    const cost = TURRET_TYPES[t.type].upgCosts[t.level - 1];
-    if (window.__forceQuick) { doUpgrade(list[window.__autoBranch === 'random' ? Math.floor(Math.random() * list.length) : 0].key); return; }
-    document.getElementById('br-title').textContent = `${TURRET_TYPES[t.type].name.toUpperCase()} · CHOOSE A PATH`;
-    [['br-a', list[0]], ['br-b', list[1]]].forEach(([id, b]) => {
-      const el = document.getElementById(id);
-      el.innerHTML = `<b>${b.name} · $${cost}</b><span>${b.info}</span>`;
-      el.disabled = gold < cost;
-      el.onclick = () => { document.getElementById('branch-overlay').classList.remove('show'); paused = brPrevPaused; doUpgrade(b.key); };
-    });
-    brPrevPaused = paused; paused = true;
-    document.getElementById('branch-overlay').classList.add('show');
-  }
-  let brPrevPaused = false;
-  document.getElementById('br-cancel').addEventListener('click', () => { document.getElementById('branch-overlay').classList.remove('show'); paused = brPrevPaused; });
+  function needsPath(t) { return !!(t && t.level === 3 && BRANCHES[t.type] && !t.branch); }
   ui.btnUpgrade.addEventListener('click', () => {
     if (!selectedTurret || selectedTurret.level >= MAXLV) return;
-    if (selectedTurret.level === 3 && BRANCHES[selectedTurret.type] && !selectedTurret.branch) {
-      if (gold >= TURRET_TYPES[selectedTurret.type].upgCosts[2]) openBranch();
+    if (needsPath(selectedTurret)) {
+      if (window.__forceQuick) { const list = BRANCHES[selectedTurret.type]; doUpgrade(list[window.__autoBranch === 'random' ? Math.floor(Math.random() * list.length) : 0].key); }
       return;
     }
     doUpgrade();
   });
+  ['a', 'b'].forEach((k, i) => document.getElementById('btn-path-' + k).addEventListener('click', () => {
+    if (needsPath(selectedTurret)) doUpgrade(BRANCHES[selectedTurret.type][i].key);
+  }));
   function doUpgrade(branchKey) {
     if (!selectedTurret || selectedTurret.level >= MAXLV) return;
     const spec = TURRET_TYPES[selectedTurret.type];
@@ -3553,7 +3550,7 @@
     syncQuickBtn();
   });
   const goMenu = () => {
-    ['pause-overlay', 'levels-overlay', 'result-overlay', 'intro-overlay', 'loadout-overlay', 'guide-overlay', 'branch-overlay'].forEach((id) => document.getElementById(id).classList.remove('show'));
+    ['pause-overlay', 'levels-overlay', 'result-overlay', 'intro-overlay', 'loadout-overlay', 'guide-overlay'].forEach((id) => document.getElementById(id).classList.remove('show'));
     pendingLoadout = -1;
     paused = true;
     ui.titleOverlay.classList.add('show');
