@@ -1,6 +1,7 @@
 // patch17: difficulty, burrower, loadout, sounds
 const dis = () => { if ($('intro-overlay').classList.contains('show')) $('btn-intro-ok').click(); };
-T('normal hp factor is 5% higher (1.26)', X('DIFFS.normal.hp') === 1.26, X('DIFFS.normal.hp'));
+T('normal hp factor is 1.273 (+1% on 1.26)', X('DIFFS.normal.hp') === 1.273, X('DIFFS.normal.hp'));
+T('normal gets +2% by level 12, 0 at level 1', Math.abs(X('generateWaves(11,3)[0].queue[0].hpMult') / (1 + 11 * 0.25) / 1.273 / 1.02 - 1) < 1e-6 && Math.abs(X('generateWaves(0,3)[0].queue[0].hpMult') - 1.273) < 1e-6);
 T('hard hp factor is 5% higher (1.365)', X('DIFFS.hard.hp') === 1.365, X('DIFFS.hard.hp'));
 T('easy untouched', X('DIFFS.easy.hp') === 1.05);
 // ---- burrower

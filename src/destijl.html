@@ -1221,7 +1221,7 @@
   const settings = { diff: 'easy', size: 'medium', doors: 1 };
   const DIFFS = {
     easy:   { lives: 30, grow: 1.22, lvl: 0.15, gold: 1.25, gap: 15, hp: 1.05, preview: true },
-    normal: { lives: 20, grow: 1.27, lvl: 0.25, gold: 1.0,  gap: 12, hp: 1.273, preview: false },
+    normal: { lives: 20, grow: 1.27, lvl: 0.25, gold: 1.0,  gap: 12, hp: 1.273, bump: 0.02, preview: false },
     hard:   { lives: 12, grow: 1.33, lvl: 0.40, gold: 0.85, gap: 10, hp: 1.365, preview: false },
   };
   const D = () => DIFFS[settings.diff];
@@ -1239,7 +1239,7 @@
     const hasWalls = LEVELS[levelIdx].walls.length > 0;
     for (let w = 1; w <= waveCount; w++) {
       const queue = [];
-      const hpMult = diffScale * D().hp * Math.pow(D().grow, w - 1);
+      const hpMult = diffScale * (1 + (D().bump || 0) * Math.min(levelIdx, 11) / 11) * D().hp * Math.pow(D().grow, w - 1);
       const rewardMult = Math.pow(hpMult / D().hp, 0.6);
       const countBase = 6 + Math.floor(w * 1.35);
 
