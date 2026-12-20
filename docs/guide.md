@@ -66,6 +66,8 @@ Best for: the middle of a cluster of towers.
 
 **Tank** (level 2): slow and tough. Health 140, speed 0.95, reward $22.
 
+**Brute** (level 2): a mid-size boss, a yellow hexagon. Costs 2 lives if it gets through. Only appears from wave 6 of each level, so your early towers have time to grow. Health 260, speed 0.85, reward $36.
+
 **Flyer** (level 3): ignores the maze and walls and flies straight to the exit. Health 30, speed 1.9, reward $13. Mines can't hit it. Walls don't block shots against it.
 
 **Breaker** (level 4): chews through walls, including walls Mason rebuilt. Health 80, speed 1.15, reward $18. Takes 1.4 seconds per wall.
@@ -82,4 +84,4 @@ Best for: the middle of a cluster of towers.
 
 **Jammer** (level 10): switches off every tower within 2.2 tiles while it's alive. Health 90, speed 1.0, reward $22. Kill it first.
 
-**Burrower** (level 11): digs in for a second, then travels underground where nothing can hit it. It surfaces a few tiles ahead on the route, or on the other side of a wall if it dug in next to one. It can't dig in during the last 6 steps before the exit. Health 75, speed 1.2, reward $18.
+**Burrower** (level 11): digs in for a second, then travels underground where nothing can hit it. It surfaces a few tiles ahead on the route, or on the other side of a wall if it dug in next to one. It can't dig in during the last 10 steps before the exit. Health 75, speed 1.2, reward $18.
