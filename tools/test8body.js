@@ -35,7 +35,7 @@ X('startLevel(11)'); T('levels with nothing new show no banner', !$('intro-overl
 T('level 4 has no packs, level 5 does', !/pack/.test(L(3, 11)) && /pack/.test(L(4, 12)), L(4, 12));
 // ---- Lab
 X('settings.diff="normal"; startLevel(13)'); frames(3);
-T('lab bar is visible', $('lab-bar').classList.contains('show') && d.querySelectorAll('.lab-b[data-enemy]').length === 14, d.querySelectorAll('.lab-b[data-enemy]').length);
+T('lab bar is visible', $('lab-bar').classList.contains('show') && d.querySelectorAll('.lab-b[data-enemy]').length === 15, d.querySelectorAll('.lab-b[data-enemy]').length);
 T('lab shows infinite gold and lives', $('hud-gold').textContent === '\u221E' && $('hud-lives').textContent === '\u221E', $('hud-gold').textContent);
 d.querySelector('.lab-b[data-enemy=sapper]').click(); frames(30);
 T('tapping an enemy spawns it', X('enemies.length') >= 1 && X('enemies[0].type') === 'sapper');

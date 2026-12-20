@@ -827,6 +827,7 @@
       if (type === 'standard') this.tone(320, 0.09, 'triangle', 0.05, -200);
       else if (type === 'runner') this.tone(600, 0.09, 'sine', 0.045, 500);
       else if (type === 'swarm' || type === 'pack') this.tone(1300, 0.04, 'sine', 0.03, -300);
+      else if (type === 'brute') { this.tone(95, 0.2, 'sawtooth', 0.06, -30); this.noise(0.12, 0.04, 500, 'lowpass'); }
       else if (type === 'tank') { this.tone(75, 0.25, 'sine', 0.09, -30); this.noise(0.15, 0.05, 500, 'lowpass'); }
       else if (type === 'boss') { [200, 150, 105, 70].forEach((f, i) => this.later(i * 90, () => this.tone(f, 0.22, 'sawtooth', 0.07, -40))); this.noise(0.5, 0.06, 600, 'lowpass', -400); }
       else if (type === 'splitter') { this.tone(240, 0.12, 'sawtooth', 0.06, -120); this.later(100, () => { this.noise(0.12, 0.05, 2500, 'highpass'); }); }
@@ -959,6 +960,7 @@
     runner:   { shape: 'triangle', color: PAL.yellow,   hp: 28,  speed: 2.45, reward: 11, radius: 0.25 },
     swarm:    { shape: 'diamond',  color: PAL.white,    hp: 22,  speed: 1.95, reward: 7,  radius: 0.21 },
     tank:     { shape: 'pentagon', color: PAL.red,      hp: 140, speed: 0.95, reward: 22, radius: 0.34 },
+    brute:    { shape: 'hexagon',  color: PAL.yellow,   hp: 260, speed: 0.85, reward: 36, radius: 0.36, cost: 2, inner: true },
     boss:     { shape: 'hexagon',  color: PAL.red,      hp: 520, speed: 0.72, reward: 65, radius: 0.41, boss: true },
     splitter: { shape: 'hexagon',  color: PAL.red,      hp: 340, speed: 0.72, reward: 36, radius: 0.41, boss: true, split: 5, inner: true },
     flyer:    { shape: 'plane',    color: PAL.white,    hp: 30,  speed: 1.9,  reward: 13, radius: 0.25, air: true },
@@ -1010,6 +1012,7 @@
     runner: 'Fast and fragile.',
     swarm: 'Small and many.',
     tank: 'Slow and tough.',
+    brute: 'A mid-size boss. Costs 2 lives if it gets through. Shows up from wave 6.',
     boss: 'Big. Costs 3 lives if it gets through.',
     flyer: 'Flies straight to the exit and ignores your maze. Walls do not stop shots at it.',
     breaker: 'Chews through walls, including ones the Mason rebuilt.',
@@ -1024,7 +1027,7 @@
   // Which level introduces which tower and enemy (index = level number - 1)
   const INTRO = [
     { t: ['pulse', 'cannon'], e: ['standard', 'runner', 'swarm', 'boss'] },
-    { t: ['cryo'], e: ['tank'], rule: true },
+    { t: ['cryo'], e: ['tank', 'brute'], rule: true },
     { t: ['flame'], e: ['flyer'] },
     { t: ['laser'], e: ['breaker'] },
     { t: ['mason'], e: ['pack'] },
@@ -1220,9 +1223,9 @@
 
   const settings = { diff: 'easy', size: 'medium', doors: 1 };
   const DIFFS = {
-    easy:   { lives: 30, grow: 1.22, lvl: 0.15, gold: 1.25, gap: 15, hp: 1.05, preview: true },
-    normal: { lives: 20, grow: 1.27, lvl: 0.25, gold: 1.0,  gap: 12, hp: 1.273, bump: 0.02, preview: false },
-    hard:   { lives: 12, grow: 1.33, lvl: 0.40, gold: 0.85, gap: 10, hp: 1.365, preview: false },
+    easy:   { lives: 30, grow: 1.22, lvl: 0.15, gold: 1.25, gap: 15, hp: 1.05, cnt: 1, preview: true },
+    normal: { lives: 20, grow: 1.27, lvl: 0.25, gold: 1.0,  gap: 12, hp: 1.273, bump: 0.02, cnt: 1.25, preview: false },
+    hard:   { lives: 12, grow: 1.33, lvl: 0.40, gold: 0.85, gap: 10, hp: 1.365, cnt: 1.35, preview: false },
   };
   const D = () => DIFFS[settings.diff];
   const EARLY = { easy: { wave: 10, sec: 1 }, normal: { wave: 15, sec: 1.5 }, hard: { wave: 20, sec: 2 } };
@@ -1240,8 +1243,8 @@
     for (let w = 1; w <= waveCount; w++) {
       const queue = [];
       const hpMult = diffScale * (1 + (D().bump || 0) * Math.min(levelIdx, 11) / 11) * D().hp * Math.pow(D().grow, w - 1);
-      const rewardMult = Math.pow(hpMult / D().hp, 0.6);
-      const countBase = 6 + Math.floor(w * 1.35);
+      const rewardMult = Math.pow(hpMult / D().hp, 0.6) / (D().cnt || 1);
+      const countBase = Math.round((6 + Math.floor(w * 1.35)) * (D().cnt || 1));
 
       if (w % 5 === 0) {
         // Boss wave
@@ -1274,6 +1277,7 @@
         for (let i = 0; i < n; i++) queue.splice(Math.floor((queue.length * (i + 1)) / (n + 1)), 0, { type, hpMult, rewardMult });
       };
       if (w % 5 !== 0) {
+        if (w >= 6 && w % 2 === 0 && enemyOK('brute', levelIdx)) mixIn('brute', Math.min(4, 1 + Math.floor((w - 6) / 4) + (levelIdx >= 6 ? 1 : 0)));
         if (w >= 3 && w % 3 === 1 && enemyOK('pack', levelIdx)) mixIn('pack', Math.min(4, 1 + Math.floor(w / 6)));
         if (w >= 5 && w % 2 === 1 && enemyOK('flyer', levelIdx)) mixIn('flyer', Math.min(8, 1 + Math.floor(w / 4)));
         if (w >= 5 && w % 3 === 2 && enemyOK('burrower', levelIdx)) mixIn('burrower', Math.min(4, 1 + Math.floor(w / 6)));
@@ -1658,7 +1662,7 @@
   }
   // Returns true when the killer handled this frame's movement itself
   const BURROW_MINE_MULT = 2;
-  const DIVE_SPEED = 1.8, SINK_TIME = 1.0, RISE_TIME = 0.35, EXIT_SAFE = 6;
+  const DIVE_SPEED = 1.8, SINK_TIME = 1.0, RISE_TIME = 0.35, EXIT_SAFE = 10;
   function crossesWall(x0, y0, x1, y1) {
     const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4));
     for (let i = 1; i < n; i++) {
@@ -2287,6 +2291,7 @@
           air: !!spec.air,
           breaker: !!spec.breaker,
           boss: !!spec.boss,
+          cost: spec.cost || (spec.boss ? 3 : 1),
           split: spec.split || 0,
           inner: !!spec.inner,
           hpMult: next.hpMult,
@@ -2360,7 +2365,7 @@
       if (!target) {
         // Reached base
         enemies.splice(i, 1);
-        const lost = e.boss ? 3 : 1;
+        const lost = e.cost || (e.boss ? 3 : 1);
         lives = Math.max(0, lives - lost);
         leakFlash = 0.45;
         addFloatText(offsetX + (GRID_COLS - 1) * tileSize, offsetY + (EXIT_ROWS[0] + 0.2) * tileSize, `-${lost}`, PAL.red);
@@ -3626,6 +3631,7 @@
     swarm:    ['HP 22 · SPD 1.95 · $7', 'Small and many.'],
     boss:     ['HP 520 · SPD 0.72 · $65', 'Big and slow. Costs 3 lives if it gets through.'],
     tank:     ['HP 140 · SPD 0.95 · $22', 'Slow and tough.'],
+    brute:    ['HP 260 · SPD 0.85 · $36', 'A mid-size boss, yellow hexagon. Costs 2 lives if it gets through. Only appears from wave 6 of each level, never on level 1.'],
     flyer:    ['HP 30 · SPD 1.9 · $13 · AIR', 'Ignores the maze and flies straight to the exit. Walls do not block shots at it. Mines cannot hit it.'],
     breaker:  ['HP 80 · SPD 1.15 · $18', 'Chews through a wall in 1.4 seconds, including walls the Mason rebuilt.'],
     pack:     ['HP 15 each · SPD 1.7 · $4 each', 'A tight group of 5 or 6 small fast enemies. Cannon, Flame and Arc are good against them.'],
@@ -3634,7 +3640,7 @@
     bomber:   ['HP 40 · SPD 1.7 · $18 · AIR', 'A flyer that bombs the nearest tower for 70 damage.'],
     sniper:   ['HP 60 · SPD 1.1 · $20', 'Stops about 2.7 tiles from a tower and shoots it for 12 damage every 1.5 seconds. Pulse outranges it.'],
     jammer:   ['HP 90 · SPD 1.0 · $22', 'Switches off every tower within 2.2 tiles while it lives. Kill it first.'],
-    burrower: ['HP 75 · SPD 1.2 · $18', 'Digs in for a second, then travels underground where nothing can hit it. Surfaces a few tiles ahead, or past a wall. Cannot dig in during the last 6 steps before the exit. Mines hit it even underground, for double damage.'],
+    burrower: ['HP 75 · SPD 1.2 · $18', 'Digs in for a second, then travels underground where nothing can hit it. Surfaces a few tiles ahead, or past a wall. Cannot dig in during the last 10 steps before the exit. Mines hit it even underground, for double damage.'],
   };
   const guideFoot = 'Enemy health shown is the base. Normal multiplies it by 1.273, Hard by 1.365, Easy by 1.05, and later waves add more.';
   let guideTab = 't';

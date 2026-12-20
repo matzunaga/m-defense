@@ -1,0 +1,22 @@
+s=open('destijl.html').read()
+def rep(a,b,n=1):
+    global s
+    assert s.count(a)==n,(a,s.count(a))
+    s=s.replace(a,b)
+rep("gold: 1.25, gap: 15, hp: 1.05, preview: true }","gold: 1.25, gap: 15, hp: 1.05, cnt: 1, preview: true }")
+rep("hp: 1.273, bump: 0.02, preview: false }","hp: 1.273, bump: 0.02, cnt: 1.25, preview: false }")
+rep("gold: 0.85, gap: 10, hp: 1.365, preview: false }","gold: 0.85, gap: 10, hp: 1.365, cnt: 1.35, preview: false }")
+rep("const rewardMult = Math.pow(hpMult / D().hp, 0.6);","const rewardMult = Math.pow(hpMult / D().hp, 0.6) / (D().cnt || 1);")
+rep("const countBase = 6 + Math.floor(w * 1.35);","const countBase = Math.round((6 + Math.floor(w * 1.35)) * (D().cnt || 1));")
+# brute
+rep("    boss:     { shape: 'hexagon',  color: PAL.red,      hp: 520,","    brute:    { shape: 'hexagon',  color: PAL.yellow,   hp: 260, speed: 0.85, reward: 36, radius: 0.36, cost: 2, inner: true },\n    boss:     { shape: 'hexagon',  color: PAL.red,      hp: 520,")
+rep("    { t: ['cryo'], e: ['tank'], rule: true },","    { t: ['cryo'], e: ['tank', 'brute'], rule: true },")
+rep("        if (w >= 3 && w % 3 === 1 && enemyOK('pack', levelIdx))","        if (w >= 6 && w % 2 === 0 && enemyOK('brute', levelIdx)) mixIn('brute', Math.min(4, 1 + Math.floor((w - 6) / 4) + (levelIdx >= 6 ? 1 : 0)));\n        if (w >= 3 && w % 3 === 1 && enemyOK('pack', levelIdx))")
+rep("          boss: !!spec.boss,\n","          boss: !!spec.boss,\n          cost: spec.cost || (spec.boss ? 3 : 1),\n")
+rep("const lost = e.boss ? 3 : 1;","const lost = e.cost || (e.boss ? 3 : 1);")
+rep("    tank: 'Slow and tough.',\n    boss:","    tank: 'Slow and tough.',\n    brute: 'A mid-size boss. Costs 2 lives if it gets through. Shows up from wave 6.',\n    boss:")
+rep("    tank:     ['HP 140 · SPD 0.95 · $22', 'Slow and tough.'],","    tank:     ['HP 140 · SPD 0.95 · $22', 'Slow and tough.'],\n    brute:    ['HP 260 · SPD 0.85 · $36', 'A mid-size boss, yellow hexagon. Costs 2 lives if it gets through. Only appears from wave 6 of each level, never on level 1.'],")
+rep("EXIT_SAFE = 6;","EXIT_SAFE = 10;")
+rep("Cannot dig in during the last 6 steps before the exit.","Cannot dig in during the last 10 steps before the exit.")
+rep("else if (type === 'tank') {","else if (type === 'brute') { this.tone(95, 0.2, 'sawtooth', 0.06, -30); this.noise(0.12, 0.04, 500, 'lowpass'); }\n      else if (type === 'tank') {")
+open('destijl.html','w').write(s)
