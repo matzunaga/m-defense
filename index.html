@@ -1658,7 +1658,7 @@
     return bt;
   }
   // Returns true when the killer handled this frame's movement itself
-  const DIVE_SPEED = 3.1, SINK_TIME = 1.0, RISE_TIME = 0.35, EXIT_SAFE = 6;
+  const DIVE_SPEED = 1.8, SINK_TIME = 1.0, RISE_TIME = 0.35, EXIT_SAFE = 6;
   function crossesWall(x0, y0, x1, y1) {
     const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4));
     for (let i = 1; i < n; i++) {
@@ -1680,13 +1680,13 @@
       // tunnel under the wall and come up on the route on the other side
       for (let k = e.wpIdx + 2; k <= Math.min(kMax, e.wpIdx + 22); k++) {
         const d = Math.hypot(wp[k][0] - e.gx, wp[k][1] - e.gy);
-        if (d >= 1.6 && d <= 5 && crossesWall(e.gx, e.gy, wp[k][0], wp[k][1])) bk = k;
+        if (d >= 1.4 && d <= 3 && crossesWall(e.gx, e.gy, wp[k][0], wp[k][1])) { bk = k; break; }
       }
     }
     if (bk < 0) {
       for (let k = e.wpIdx + 3; k <= Math.min(kMax, e.wpIdx + 18); k++) {
         const d = Math.hypot(wp[k][0] - e.gx, wp[k][1] - e.gy);
-        if (d >= 2.2 && d <= 4.5) bk = k;
+        if (d >= 1.5 && d <= 2.5) { bk = k; break; }
       }
     }
     if (bk < 0) return false;
