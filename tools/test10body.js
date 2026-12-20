@@ -57,7 +57,7 @@ X('endGame(false)'); $('btn-menu-result').click(); T('result screen -> main menu
 // ---- burrow animation and wall tunnel
 start('normal', 0); dis(); X('enemies.length=0; turrets.length=0;');
 const mkB = (gx, gy, idx) => X(`(() => { enemies.push({ type: 'burrower', shape: 'bow', color: '#fff', maxHp: 500, hp: 500, baseSpeed: 1.2, speed: 1.2, reward: 1, radius: 0.2, gx: ${gx}, gy: ${gy}, wpIdx: ${idx}, path: currentPath, slowTimer: 0, slowAmount: 0, hitFlash: 0, burnT: 0, burnDps: 0, burnAcc: 0, pushCd: 0, trail: [], hpMult: 1, burrow: true, under: false, dive: null, phase: null, pt: 0, digCd: 0.05, seed: 1 }); return enemies[enemies.length-1]; })()`);
-mkB(2, 6, 3); frames(6);
+mkB(2, 8, 3); frames(6);
 T('it starts to burrow: sinking, still visible and hittable', X('enemies[0].phase') === 'sink' && X('enemies[0].under') === false, X('enemies[0].phase'));
 X('damageEnemy(enemies[0], 10, "#fff", 0)'); T('can still be hit while sinking', X('enemies[0].hp') === 490);
 frames(30); T('still sinking at about half a second', X('enemies[0].phase') === 'sink');
