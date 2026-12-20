@@ -6,7 +6,7 @@ T('level 1 opens only pulse and cannon', JSON.stringify(unlocked()) === JSON.str
 T('locked buttons show their level', btn('laser').querySelector('.t-cost').textContent === 'LV 4', btn('laser').querySelector('.t-cost').textContent);
 X('startLevel(1)'); T('level 2 adds cryo', unlocked().includes('cryo') && !unlocked().includes('flame'));
 X('startLevel(8)'); T('level 9 has everything but the jammer is the enemy', unlocked().length === 10, unlocked().length);
-X('startLevel(13)'); T('lab opens every tower', unlocked().length === 10);
+X('startLevel(LEVELS.findIndex(l => l.lab))'); T('lab opens every tower', unlocked().length === 10);
 // wave gating: which enemy types appear per level
 const types = (lvl, n) => JSON.parse(X(`JSON.stringify([...new Set(generateWaves(${lvl},${n}).flatMap(w=>w.queue.map(q=>q.type)))].sort())`));
 const L = (lvl, n) => types(lvl, n).join(',');
@@ -34,7 +34,7 @@ X('settings.diff="easy"; progress={}; startLevel(1)'); T('easy skips the line-of
 X('startLevel(11)'); T('levels with nothing new show no banner', !$('intro-overlay').classList.contains('show'));
 T('level 4 has no packs, level 5 does', !/pack/.test(L(3, 11)) && /pack/.test(L(4, 12)), L(4, 12));
 // ---- Lab
-X('settings.diff="normal"; startLevel(13)'); frames(3);
+X('settings.diff="normal"; startLevel(LEVELS.findIndex(l => l.lab))'); frames(3);
 T('lab bar is visible', $('lab-bar').classList.contains('show') && d.querySelectorAll('.lab-b[data-enemy]').length === 15, d.querySelectorAll('.lab-b[data-enemy]').length);
 T('lab shows infinite gold and lives', $('hud-gold').textContent === '\u221E' && $('hud-lives').textContent === '\u221E', $('hud-gold').textContent);
 d.querySelector('.lab-b[data-enemy=sapper]').click(); frames(30);

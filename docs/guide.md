@@ -85,3 +85,7 @@ Best for: the middle of a cluster of towers.
 **Jammer** (level 10): switches off every tower within 2.2 tiles while it's alive. Health 90, speed 1.0, reward $22. Kill it first.
 
 **Burrower** (level 11): digs in for a second, then travels underground where nothing can hit it. It surfaces a few tiles ahead on the route, or on the other side of a wall if it dug in next to one. It can't dig in during the last 10 steps before the exit. Health 75, speed 1.2, reward $18.
+
+## Levels 13 to 99
+
+Levels 13 to 99 are generated from a fixed seed, so each one is the same every time. Every one has a route that is always open. About a third have **stone walls**: charcoal with a cross. Breakers cannot break stone and the Mason has nothing to rebuild there. Burrowers can still tunnel under it. Enemy strength keeps rising slowly past level 12; level 99 is about 1.8 times as strong as level 12. Every tenth level (20, 30 ... 90) is a loadout level where you pick 5 towers (6 on Easy).

@@ -89,7 +89,7 @@ T('result window shown after the pause', $('result-overlay').classList.contains(
 // --- Wave preview shows something; endless starts
 X('startLevel(0)'); frames(3);
 T('wave preview has content', $('wave-preview').innerHTML.includes('svg'));
-d.querySelector('#btn-levels').click(); const tiles = d.querySelectorAll('.lvl-tile'); tiles[tiles.length - 1].click(); frames(3);
+X('startLevel(LEVELS.findIndex(l => l.endless))'); frames(3);
 T('endless level loads (80 waves)', X('waves.length') === 80 && X('LEVELS[currentLevelIdx].endless') === true);
 T('endless HUD shows wave count only', $('hud-wave').textContent === '0');
 X('lives = 1; enemies.push({type:"standard",shape:"square",color:"#fff",maxHp:9,hp:9,baseSpeed:50,reward:1,radius:.27,gx:GRID_COLS-1,gy:EXIT_ROWS[0],wpIdx:1,path:[[GRID_COLS-1,EXIT_ROWS[0]],[GRID_COLS,EXIT_ROWS[0]]],slowTimer:0,slowAmount:0,hitFlash:0,air:false,breaker:false,boss:false,split:0,inner:false,breakT:0,breakKey:null,seed:1})');

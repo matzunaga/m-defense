@@ -57,11 +57,13 @@ const SKILL = process.env.SKILL || 'expert';
 const SK = { novice: { place: 8, upg: 6, nUpg: 1, repair: false, types: 2 }, average: { place: 4, upg: 2, nUpg: 1, repair: true, types: 99 }, expert: { place: 1, upg: 1, nUpg: 3, repair: true, types: 99 } }[SKILL];
 const X = c => w.__x(c);
 const ORDER = ['pulse', 'cannon', 'cryo', 'laser', 'flame', 'arc', 'mines', 'push', 'beacon'];
-for (let li = 0; li < (+process.env.LIMIT || 12); li++) {
-  const l = LEVELS[li], g = buildGeometry(l, { cols: SIZES[SIZE].cols, rows: rowsFor(SIZES[SIZE].cols) }, DOORS); COLS = g.cols; ROWS = g.rows;
+const LIST = process.env.LIST ? process.env.LIST.split(',').map(Number) : Array.from({ length: +process.env.LIMIT || 12 }, (_, i) => i);
+let FIRST = true;
+for (const li of LIST) {
+  const l = w.__x('LEVELS')[li], g = buildGeometry(l, { cols: SIZES[SIZE].cols, rows: rowsFor(SIZES[SIZE].cols) }, DOORS); COLS = g.cols; ROWS = g.rows;
   const W = 390, H = 600; TS = Math.max(18, Math.floor(Math.min((W - 24) / COLS, (H - 42) / ROWS))); OX = Math.floor((W - TS * COLS) / 2); OY = Math.max(30, Math.floor((H - TS * ROWS) / 2));
-  if (li === 0) $('btn-play').click(); else { $('btn-levels').click(); d.querySelectorAll('.lvl-tile')[li].click(); }
-  frames(2); if (li === 0) $('btn-speed').click();
+  if (FIRST) $('btn-play').click(); w.__x('startLevel(' + li + ')');
+  frames(2); if (FIRST) { $('btn-speed').click(); FIRST = false; }
   const base = g.entry.flatMap(r => bfs(g, r)), cand = [];
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     if (g.wallSet.has(x + ',' + y)) continue;

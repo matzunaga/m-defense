@@ -22,7 +22,7 @@ const row = X('doorPaths[0][1][1]');           // route row
 const mk = (type, gx, gy) => X(`(() => { const sp = TURRET_TYPES.${type}; turrets.push({gx:${gx},gy:${gy},type:'${type}',level:1,damage:sp.damage,range:sp.range,fireRate:sp.fireRate,splash:sp.splash,slow:0,chain:sp.chain||0,chainRange:sp.chainRange||0,buff:sp.buff||0,push:sp.push||0,totalInvested:sp.cost,cooldown:0.05,angle:0}); return turrets.length-1; })()`);
 const spawn = (type, n = 1, hp = 1) => { for (let k = 0; k < n; k++) X(`spawnQueue.push({type:'${type}', hpMult:${hp}, rewardMult:1})`); X('currentSpawnInterval=0.25; spawnTimer=0.01; waveActive=true;'); };
 
-X('startLevel(13)'); frames(3); X('gold = 99999; autoWave = false;');
+X('startLevel(LEVELS.findIndex(l => l.lab))'); frames(3); X('gold = 99999; autoWave = false;');
 T('ten build buttons', d.querySelectorAll('.turret-btn').length === 10);
 T('every button has an icon', [...d.querySelectorAll('.t-ico')].every(el => el.innerHTML.includes('<svg')));
 // click-to-build each type on empty cells
