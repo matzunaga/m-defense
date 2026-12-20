@@ -91,3 +91,16 @@ for (const lvl of [0, 2, 3, 10]) {
   T(`level ${lvl + 1}: never comes up in the last ${6} steps`, r.maxLand <= r.n - 1 - 6, JSON.stringify(r));
 }
 X('startLevel(0)'); dis();
+// ---- mines vs burrowers
+start('normal', 0); dis(); X('enemies.length=0; turrets.length=0; mines.length=0;');
+const mkU = (gx, under, burrow) => X(`(() => { enemies.push({ type: '${burrow ? 'burrower' : 'standard'}', shape: 'bow', color: '#fff', maxHp: 500, hp: 500, baseSpeed: 0, speed: 0, reward: 1, radius: 0.2, gx: ${gx}, gy: 8, wpIdx: 3, path: currentPath, slowTimer: 0, slowAmount: 0, hitFlash: 0, burnT: 0, burnDps: 0, burnAcc: 0, pushCd: 0, trail: [], hpMult: 1, burrow: ${burrow}, under: ${under}, dive: {tx:30,ty:8}, phase: ${under ? "'under'" : 'null'}, pt: 0, digCd: 99, seed: 1 }); return enemies.length-1; })()`);
+X('mines.push({gx:2,gy:8,splash:1,damage:60})'); mkU(2, true, true); frames(2);
+T('mine fires on an underground burrower', X('mines.length') === 0);
+T('underground burrower takes double mine damage', X('enemies[0].hp') === 500 - 120, X('enemies[0].hp'));
+T('burrower stays underground afterwards', X('enemies[0].under') === true);
+X('enemies.length=0; mines.push({gx:2,gy:8,splash:1,damage:60})'); mkU(2, true, false); frames(2);
+T('underground non-burrower does not trigger mines', X('mines.length') === 1);
+X('enemies.length=0; mines.length=0; mines.push({gx:2,gy:8,splash:1,damage:60})'); mkU(2, false, true); frames(2);
+T('surfaced burrower takes double too', X('enemies[0].hp') === 380, X('enemies[0].hp'));
+X('enemies.length=0; mines.push({gx:2,gy:8,splash:1,damage:60})'); mkU(2, false, false); frames(2);
+T('normal enemy takes normal mine damage', X('enemies[0].hp') === 440, X('enemies[0].hp'));

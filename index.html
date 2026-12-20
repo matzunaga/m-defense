@@ -1658,6 +1658,7 @@
     return bt;
   }
   // Returns true when the killer handled this frame's movement itself
+  const BURROW_MINE_MULT = 2;
   const DIVE_SPEED = 1.8, SINK_TIME = 1.0, RISE_TIME = 0.35, EXIT_SAFE = 6;
   function crossesWall(x0, y0, x1, y1) {
     const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4));
@@ -2566,7 +2567,7 @@
     }
     for (let i = mines.length - 1; i >= 0; i--) {
       const m = mines[i];
-      if (!enemies.some((e) => !e.air && !e.under && Math.hypot(e.gx - m.gx, e.gy - m.gy) <= 0.55)) continue;
+      if (!enemies.some((e) => !e.air && (!e.under || e.burrow) && Math.hypot(e.gx - m.gx, e.gy - m.gy) <= 0.55)) continue;
       mines.splice(i, 1);
       const ix = offsetX + (m.gx + 0.5) * tileSize, iy = offsetY + (m.gy + 0.5) * tileSize;
       addSparks(ix, iy, PAL.red, 12);
@@ -2574,7 +2575,10 @@
       rings.push({ x: ix, y: iy, r0: tileSize * 0.2, r1: m.splash * tileSize, life: 0.3, max: 0.3, color: PAL.red });
       for (let j = enemies.length - 1; j >= 0; j--) {
         const e = enemies[j];
-        if (!e.air && Math.hypot(e.gx - m.gx, e.gy - m.gy) <= m.splash) damageEnemy(e, m.damage, PAL.red, 0);
+        if (!e.air && Math.hypot(e.gx - m.gx, e.gy - m.gy) <= m.splash) {
+          if (e.burrow) { const was = e.under; e.under = false; damageEnemy(e, m.damage * BURROW_MINE_MULT, PAL.red, 0); e.under = was; }
+          else damageEnemy(e, m.damage, PAL.red, 0);
+        }
       }
     }
     for (let i = rings.length - 1; i >= 0; i--) {
@@ -3613,7 +3617,7 @@
     laser:  ['$95 · DMG 62 · RNG 4.1 · 0.85/s', 'Instant beam, never misses, longest range. Walls block it on Normal and Hard. Best for tanks and bosses. PATHS at level 3: PIERCE (hits everything in the line) or OVERCHARGE (damage +120%, slower).'],
     mason:  ['$60 · RNG 3 · NO DAMAGE', 'Rebuilds walls that Breakers destroy, about one every 8 seconds. Cannot rebuild a tile while an enemy stands on it.'],
     arc:    ['$90 · DMG 16 · RNG 2.6 · 1.2/s · 3 JUMPS', 'Lightning that jumps up to 3 times, each jump 15% weaker, up to 1.6 tiles. Walls do not block it. Best for Swarms, Packs and Splitter pieces. Combo CONDUCT: jumps 60% further through chilled enemies. PATHS at level 3: STORM (6 jumps, longer reach) or TESLA (zaps every enemy in range at once).'],
-    mines:  ['$70 · DMG 60 · RNG 2.3 · SPLASH 1', 'Lays a mine on the route about every 5 seconds. Holds 2 mines plus 1 per level. Ground enemies only. Best at chokepoints.'],
+    mines:  ['$70 · DMG 60 · RNG 2.3 · SPLASH 1', 'Lays a mine on the route about every 5 seconds. Holds 2 mines plus 1 per level. Ground enemies only. Best at chokepoints. Burrowers cannot hide from it: mines go off even when they are underground, for double damage.'],
     push:   ['$85 · RNG 1.9 · PUSH 1.5 TILES · NO DAMAGE', 'Shoves enemies back along their route. The same enemy cannot be shoved again for 1.6 seconds. Buys time for other towers.'],
     beacon: ['$90 · RNG 2.2 · NO DAMAGE', 'Adds 25% fire rate to every tower in range. Several beacons stack, up to 60% in total. Put it in the middle of a cluster.'],
   };
@@ -3631,7 +3635,7 @@
     bomber:   ['HP 40 · SPD 1.7 · $18 · AIR', 'A flyer that bombs the nearest tower for 70 damage.'],
     sniper:   ['HP 60 · SPD 1.1 · $20', 'Stops about 2.7 tiles from a tower and shoots it for 12 damage every 1.5 seconds. Pulse outranges it.'],
     jammer:   ['HP 90 · SPD 1.0 · $22', 'Switches off every tower within 2.2 tiles while it lives. Kill it first.'],
-    burrower: ['HP 75 · SPD 1.2 · $18', 'Digs in for a second, then travels underground where nothing can hit it. Surfaces a few tiles ahead, or past a wall. Cannot dig in during the last 6 steps before the exit.'],
+    burrower: ['HP 75 · SPD 1.2 · $18', 'Digs in for a second, then travels underground where nothing can hit it. Surfaces a few tiles ahead, or past a wall. Cannot dig in during the last 6 steps before the exit. Mines hit it even underground, for double damage.'],
   };
   const guideFoot = 'Enemy health shown is the base. Normal multiplies it by 1.26, Hard by 1.365, Easy by 1.05, and later waves add more.';
   let guideTab = 't';
