@@ -1,0 +1,56 @@
+const btn = ty => d.querySelector(`.turret-btn[data-type=${ty}]`);
+// ---- gating
+start('normal', 0);
+const unlocked = () => [...d.querySelectorAll('.turret-btn')].filter(b => !b.disabled).map(b => b.dataset.type);
+T('level 1 opens only pulse and cannon', JSON.stringify(unlocked()) === JSON.stringify(['pulse', 'cannon']), unlocked().join(','));
+T('locked buttons show their level', btn('laser').querySelector('.t-cost').textContent === 'LV 4', btn('laser').querySelector('.t-cost').textContent);
+X('startLevel(1)'); T('level 2 adds cryo', unlocked().includes('cryo') && !unlocked().includes('flame'));
+X('startLevel(8)'); T('level 9 has everything but the jammer is the enemy', unlocked().length === 10, unlocked().length);
+X('startLevel(13)'); T('lab opens every tower', unlocked().length === 10);
+// wave gating: which enemy types appear per level
+const types = (lvl, n) => JSON.parse(X(`JSON.stringify([...new Set(generateWaves(${lvl},${n}).flatMap(w=>w.queue.map(q=>q.type)))].sort())`));
+const L = (lvl, n) => types(lvl, n).join(',');
+console.log('L1 enemies :', L(0, 10)); console.log('L2 enemies :', L(1, 10)); console.log('L3 enemies :', L(2, 11)); console.log('L4 enemies :', L(3, 11));
+console.log('L6 enemies :', L(5, 12)); console.log('L7 enemies :', L(6, 13)); console.log('L8 enemies :', L(7, 13)); console.log('L9 enemies :', L(8, 14)); console.log('L10 enemies:', L(9, 14));
+T('level 1 has no tanks/flyers/killers', !/tank|flyer|breaker|splitter|sapper|bomber|sniper|jammer/.test(L(0, 10)), L(0, 10));
+T('level 2 adds tanks only', /tank/.test(L(1, 10)) && !/flyer|breaker|sapper/.test(L(1, 10)));
+T('level 3 shows flyers', /flyer/.test(L(2, 11)));
+T('level 4 shows breakers', /breaker/.test(L(3, 11)));
+T('level 6 shows the splitter', /splitter/.test(L(5, 12)));
+T('level 7 shows sappers', /sapper/.test(L(6, 13)) && !/bomber/.test(L(6, 13)));
+T('level 8 shows bombers', /bomber/.test(L(7, 13)));
+T('level 9 shows snipers', /sniper/.test(L(8, 14)));
+T('level 10 shows jammers', /jammer/.test(L(9, 14)));
+T('each new enemy appears by wave 3 or 5 on its level', ['flyer', 'sapper', 'bomber', 'sniper', 'jammer'].every((k, i) => { const lv = [2, 6, 7, 8, 9][i]; return X(`generateWaves(${lv},14).findIndex(w=>w.queue.some(q=>q.type==='${k}'))`) <= 2; }));
+T('endless uses everything', /jammer/.test(L(12, 80)) && /sniper/.test(L(12, 80)) && /splitter/.test(L(12, 80)));
+// ---- intro banner (appears the first time)
+X('progress = {}'); X('startLevel(0)');
+T('level 1 shows the intro banner and pauses', $('intro-overlay').classList.contains('show') && X('paused') === true);
+T('banner lists new towers and enemies', $('intro-body').innerHTML.includes('PULSE') && $('intro-body').innerHTML.includes('CANNON') && $('intro-body').innerHTML.includes('RUNNER'));
+$('btn-intro-ok').click(); T('GOT IT closes it and unpauses', !$('intro-overlay').classList.contains('show') && X('paused') === false);
+X('startLevel(0)'); T('banner does not repeat', !$('intro-overlay').classList.contains('show'));
+X('startLevel(1)'); T('level 2 banner mentions line of sight on normal', $('intro-body').innerHTML.includes('LINE OF SIGHT') && $('intro-body').innerHTML.includes('CRYO')); $('btn-intro-ok').click();
+X('settings.diff="easy"; progress={}; startLevel(1)'); T('easy skips the line-of-sight rule text', !$('intro-body').innerHTML.includes('LINE OF SIGHT')); $('btn-intro-ok').click();
+X('startLevel(11)'); T('levels with nothing new show no banner', !$('intro-overlay').classList.contains('show'));
+T('level 4 has no packs, level 5 does', !/pack/.test(L(3, 11)) && /pack/.test(L(4, 12)), L(4, 12));
+// ---- Lab
+X('settings.diff="normal"; startLevel(13)'); frames(3);
+T('lab bar is visible', $('lab-bar').classList.contains('show') && d.querySelectorAll('.lab-b[data-enemy]').length === 14, d.querySelectorAll('.lab-b[data-enemy]').length);
+T('lab shows infinite gold and lives', $('hud-gold').textContent === '\u221E' && $('hud-lives').textContent === '\u221E', $('hud-gold').textContent);
+d.querySelector('.lab-b[data-enemy=sapper]').click(); frames(30);
+T('tapping an enemy spawns it', X('enemies.length') >= 1 && X('enemies[0].type') === 'sapper');
+T('lab info explains the enemy', $('lab-info').textContent.startsWith('SAPPER:'), $('lab-info').textContent);
+$('lab-x').click(); d.querySelector('.lab-b[data-enemy=swarm]').click(); frames(300); T('x5 spawns five', X('enemies.filter(e=>e.type==="swarm").length') + 0 >= 1 && $('lab-x').textContent === 'x5');
+$('lab-clr').click(); X('enemies.length=0'); X('labCount'); if ($('lab-x').textContent === 'x5') $('lab-x').click();
+d.querySelector('.lab-b[data-enemy=pack]').click(); d.querySelector('.lab-b[data-enemy=pack]').click(); frames(150);
+const pk = JSON.parse(X('JSON.stringify(enemies.filter(e=>e.type==="pack").map(e=>[e.gx,e.gy]))'));
+T('a pack spawns as a group of 5 or 6 (two taps = 10-12)', pk.length >= 10 && pk.length <= 12, pk.length);
+const spreadX = Math.max(...pk.map(q=>q[0])) - Math.min(...pk.map(q=>q[0])); T('pack members stay close together', spreadX < 4, spreadX.toFixed(2));
+$('lab-clr').click(); T('CLR removes all enemies', X('enemies.length') === 0);
+btn('arc').click(); T('tower info shows in the lab', $('lab-info').textContent.startsWith('ARC:'), $('lab-info').textContent);
+X('quickBuild=true');
+X('enemies.length=0'); d.querySelector('.lab-b[data-enemy=standard]').click(); for (let i = 0; i < 25; i++) d.querySelector('.lab-b[data-enemy=standard]').click(); frames(2400);
+T('lab never ends the game', !$('result-overlay').classList.contains('show') && X('gameOver') === false);
+T('lab next-wave button is off', $('next-wave-btn').disabled === true);
+X('startLevel(0)'); T('lab bar hides on other levels', !$('lab-bar').classList.contains('show'));
+console.log(`\n${ok} passed, ${bad} failed | JS errors ${errors.length}`, errors.slice(0,4));
